@@ -23,8 +23,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22' # Updated to 22 as per README
+          node-version: '22'
           cache: 'npm'
+          # CRITICAL FIX: Tell it exactly where the lock file is
+          cache-dependency-path: 'frontend/package-lock.json' 
 
       - name: Install dependencies
         run: npm ci
