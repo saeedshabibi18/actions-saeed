@@ -13,7 +13,7 @@ type Todo = {
 type Filter = 'all' | 'active' | 'completed'
 
 async function api<T>(path = '', options?: RequestInit): Promise<T> {
-  const response = await fetch(`http://localhost:8080/api/todos${path}`, {
+  const response = await fetch(`https://actions-saeed-backend.vercel.app/api/todos${path}`, {
     ...options,
     headers: { 'Content-Type': 'application/json', ...options?.headers },
   })
@@ -268,7 +268,7 @@ export default function App() {
             <div>
               <div className="eyebrow">A CLEARER DAY STARTS HERE</div>
               <h1>
-                A little smarter.
+                A little .
                 <br />
                 <span>A lot of possibility.</span>
               </h1>
