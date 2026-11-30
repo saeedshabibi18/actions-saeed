@@ -37,7 +37,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: frontend./
       args:
         VITE_API_URL: /api
     restart: unless-stopped
