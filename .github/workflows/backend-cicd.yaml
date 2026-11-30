@@ -1,0 +1,68 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**']
+  pull_request:
+    branches: [main]
+    paths: ['backend/**']
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+        
+    # CRITICAL FIX: Spin up a temporary PostgreSQL database for the tests to use
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: todo_app
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: todo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Make Maven Wrapper executable
+        run: chmod +x ./mvnw
+
+      - name: Run tests and build
+        env:
+          # Point the tests to the temporary GitHub Actions database
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: todo_test
+          DB_USERNAME: todo_app
+          DB_PASSWORD: test_password
+        run: ./mvnw clean verify
+
+      - name: Build and validate Docker image
+        run: docker build -t backend-test .
+
+      - name: Deploy to Vercel
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.BACKEND_VERCEL_PROJECT_ID }}
+        run: npx vercel deploy --prod --yes
