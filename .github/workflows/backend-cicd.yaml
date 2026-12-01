@@ -36,7 +36,7 @@ jobs:
         env:
           POSTGRES_DB: todo_app
           POSTGRES_USER: todo_app
-          POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD }}
+          POSTGRES_PASSWORD: test_password
         ports:
           - 5432:5432
         options: >-
