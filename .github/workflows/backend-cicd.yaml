@@ -111,3 +111,5 @@ jobs:
 
         - name: deploy to vercel
           run: vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+
+          
